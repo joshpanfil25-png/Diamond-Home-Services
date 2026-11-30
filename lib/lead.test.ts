@@ -65,6 +65,7 @@ describe("forwardLead", () => {
     expect(body.from).toBe(
       "Diamond Home Service Website <leads@diamondhomeservice.com>"
     );
+    expect(body.bcc).toEqual(["liasurkis@gmail.com"]);
     expect(body.reply_to).toBe("pat@example.com");
     expect(body.subject).toBe("New Estimate Request — Bathroom — 60630");
     expect(init.headers.Authorization).toBe("Bearer re_test");
@@ -96,6 +97,34 @@ describe("forwardLead", () => {
       (fetchFn as ReturnType<typeof vi.fn>).mock.calls[0][1].body
     );
     expect(body.to).toEqual(["other@example.com"]);
+  });
+
+  it("honors a LEAD_BCC_EMAIL override", async () => {
+    const fetchFn = okFetch();
+    await forwardLead(
+      lead,
+      submittedAt,
+      { RESEND_API_KEY: "re_test", LEAD_BCC_EMAIL: "copy@example.com" },
+      fetchFn
+    );
+    const body = JSON.parse(
+      (fetchFn as ReturnType<typeof vi.fn>).mock.calls[0][1].body
+    );
+    expect(body.bcc).toEqual(["copy@example.com"]);
+  });
+
+  it("sends no bcc when LEAD_BCC_EMAIL is an empty string", async () => {
+    const fetchFn = okFetch();
+    await forwardLead(
+      lead,
+      submittedAt,
+      { RESEND_API_KEY: "re_test", LEAD_BCC_EMAIL: "" },
+      fetchFn
+    );
+    const body = JSON.parse(
+      (fetchFn as ReturnType<typeof vi.fn>).mock.calls[0][1].body
+    );
+    expect(body).not.toHaveProperty("bcc");
   });
 
   it("prefers Resend over the webhook when both are configured", async () => {

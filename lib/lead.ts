@@ -11,6 +11,9 @@
 
 export const DEFAULT_LEAD_TO_EMAIL = "info@diamondhomeservice.com";
 
+// Client-requested: Lia is bcc'd on every lead email.
+export const DEFAULT_LEAD_BCC_EMAIL = "liasurkis@gmail.com";
+
 export type Lead = {
   zip: string;
   projectType: string;
@@ -28,6 +31,7 @@ export type LeadEnv = {
   RESEND_API_KEY?: string;
   LEAD_TO_EMAIL?: string;
   LEAD_FROM_EMAIL?: string;
+  LEAD_BCC_EMAIL?: string;
   LEAD_WEBHOOK_URL?: string;
 };
 
@@ -67,6 +71,8 @@ export async function forwardLead(
     const toEmail = env.LEAD_TO_EMAIL || DEFAULT_LEAD_TO_EMAIL;
     const fromEmail =
       env.LEAD_FROM_EMAIL || "Diamond Home Service Website <leads@diamondhomeservice.com>";
+    // ?? rather than ||: an explicit empty string disables the bcc.
+    const bccEmail = env.LEAD_BCC_EMAIL ?? DEFAULT_LEAD_BCC_EMAIL;
     const { subject, text, replyTo } = buildLeadEmail(lead, submittedAt);
     const res = await fetchFn("https://api.resend.com/emails", {
       method: "POST",
@@ -77,6 +83,7 @@ export async function forwardLead(
       body: JSON.stringify({
         from: fromEmail,
         to: [toEmail],
+        ...(bccEmail ? { bcc: [bccEmail] } : {}),
         reply_to: replyTo,
         subject,
         text,
