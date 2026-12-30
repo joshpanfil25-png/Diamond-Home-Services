@@ -15,7 +15,7 @@ export const company = {
   phoneHref: "tel:+17732865446",
   email: "info@diamondhomeservice.com",
   address: "5015 West Lawrence Avenue, Chicago, IL 60630",
-  licenseNumber: "104011376",
+  licenseNumber: "104.011378",
   hours: "[CONFIRM HOURS]", // not published on the live site — must come from the client
   yearsInBusiness: "50+",
   facebookUrl:
